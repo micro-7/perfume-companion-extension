@@ -1,5 +1,13 @@
 # Perfume Companion
 
+**[Download the latest release](https://github.com/micro-7/perfume-companion-extension/releases/latest)**
+
+**Install (no build needed)**
+1. On the release page, download `perfume-companion-v1.0.0.zip` (under **Assets**).
+2. Unzip it into a folder you will keep (Chrome loads the extension from that folder, so don't delete it).
+3. Open `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and choose the unzipped folder.
+4. Open the extension's **Options** to paste your Gemini key and grant access to your shops (see [Set up the AI](#set-up-the-ai) and [Set up your shops](#set-up-your-shops)).
+
 A personal Chrome extension (Manifest V3). Click the toolbar icon on any perfume page and a side panel shows the perfume's notes in plain English, cheaper dupes, and the best ₹ prices across your own list of shops.
 
 <p align="center">
@@ -70,7 +78,7 @@ On a Fragrantica page the extension may scroll the page down for a moment to loa
 
 ## If something looks wrong
 
-- **Which build is loaded?** Open the extension's Options and read the line at the bottom ("Version 0.1.0, built <date time>"). After `npm run build`, click the **reload arrow** on `chrome://extensions`. Do not click Remove: that wipes your Gemini key, shops and site access.
+- **Which build is loaded?** Open the extension's Options and read the line at the bottom ("Version 1.0.0, built <date time>"). After `npm run build`, click the **reload arrow** on `chrome://extensions`. Do not click Remove: that wipes your Gemini key, shops and site access.
 - **Old results showing?** Dupe lists and prices are saved under a version, so a new build never reuses what an older build saved. Notes and dupe lists written by the local Ollama model are never saved.
 - **"Connection lost"?** Chrome stops the extension's background worker when it is idle. The extension keeps it awake during a lookup and reconnects by itself if it is stopped; after 3 failed tries it shows a **Try again** button.
 - **A shop shows no price?** The reason is written under it (blocked page, perfume not listed, price not written in rupees, web search unavailable). If nearly every shop shows no price, check the perfume name at the top of the Notes card: a wrong name means every shop was searched for the wrong thing.
