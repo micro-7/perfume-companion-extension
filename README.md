@@ -6,7 +6,16 @@
 1. On the release page, download `perfume-companion-v1.0.0.zip` (under **Assets**).
 2. Unzip it into a folder you will keep (Chrome loads the extension from that folder, so don't delete it).
 3. Open `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and choose the unzipped folder.
-4. Open the extension's **Options** to paste your Gemini key and grant access to your shops (see [Set up the AI](#set-up-the-ai) and [Set up your shops](#set-up-your-shops)).
+4. Click the puzzle-piece icon in Chrome's toolbar and pin **Perfume Companion**, so its icon stays visible.
+
+**First-time setup (about 5 minutes)**
+1. **Get a free Gemini key:** go to <https://aistudio.google.com/apikey>, sign in with a Google account, click **Create API key** and copy it.
+2. **Open Options:** right-click the Perfume Companion icon and choose **Options**.
+3. **Paste the key** in the Gemini section and click **Save**. It stays only in your browser.
+4. **Allow the shops:** in the **Shops** section, the 12 shops are already listed, each marked "Search only". Click **Grant access** on each one and choose **Allow** when Chrome asks. This lets the extension read that shop's prices; a shop you skip will usually show no price.
+5. **Use it:** open a perfume page (Fragrantica, Amazon.in, a shop) and click the Perfume Companion icon. The panel opens on the right; the first lookup takes up to a minute.
+
+Optional: a local AI model (Ollama) can take over when Gemini's free daily limit runs out. It is not needed to get started; see [Set up the AI](#set-up-the-ai). More detail on shops is in [Set up your shops](#set-up-your-shops).
 
 A personal Chrome extension (Manifest V3). Click the toolbar icon on any perfume page and a side panel shows the perfume's notes in plain English, cheaper dupes, and the best ₹ prices across your own list of shops.
 
