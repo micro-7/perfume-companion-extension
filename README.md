@@ -76,14 +76,19 @@ All prices are in rupees (₹).
 
 ### Which shops can be price-checked
 
-To find a price, the extension opens the shop's search page in the background and reads it. That only works on sites that send the products and prices in the page itself:
+To find a price, the extension opens the shop's search page in the background and reads it. What we saw in real tests (November 2026):
 
-- **Work well:** small shop websites (most of the built-in shops, many of them built on Shopify), Amazon.in, and Flipkart. Flipkart has many look-alike perfumes; the extension skips listings from a different brand, but check the seller.
-- **Don't work for prices:** **Nykaa** blocks these background requests, and **Sephora India** refused them in a test. **Myntra**, **Ajio** and **Tata CLiQ Luxury** build their pages with JavaScript, so the page the extension reads has no products. Their rows show "Not found (search unavailable)". The only way round it is Gemini's Google Search tool, which free keys usually cannot use.
+- **Prices found:** Belvish, Perfume Palace, Perfume Network, Perfume Addiction, AAR Fragrances, Friday Charm, Fragstalk, MOM Perfumes, Splash Fragrance.
+- **Scentira:** the page can be read, but the perfume was often not listed ("the perfume is not on the shop page").
+- **Amazon.in:** when you are on an Amazon page, its own price is used ("You are here"). Looking Amazon up in the background was unreliable: in one test it showed "the shop page was blocked or empty".
+- **Nykaa:** blocks the background lookup, so its row shows "Not found (search unavailable)".
+- **Not in the built-in list, checked once from a PC (not inside the extension):** Flipkart's search page had products and prices in it. Sephora India refused the request. Myntra, Ajio and Tata CLiQ Luxury sent pages without products (they are built by JavaScript).
 
-This is only about the **Prices** card. Opening a perfume page on any of these sites yourself and clicking the icon still works for notes and dupes (tested on Sephora India), as long as the site opens in your browser.
+The only way round a blocked shop is Gemini's Google Search tool, which free keys usually cannot use.
 
-A quick way to judge a new shop: search for a perfume on it. If the results appear straight away with prices, the extension can probably read them; if you see a loading spinner first, it probably can't. Add it and try one lookup to be sure.
+This is only about the **Prices** card. Opening a perfume page on any of these sites yourself and clicking the icon works for notes and dupes (tested on Sephora India), as long as the site opens in your browser.
+
+To try a new shop, add it in Options and do one lookup.
 
 ## Using it
 
