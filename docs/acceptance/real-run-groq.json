@@ -1,0 +1,287 @@
+{
+  "when": "2026-11-28T21:34:30.944Z",
+  "providers": [
+    "groq"
+  ],
+  "report": [
+    {
+      "url": "https://perfumepalace.in/products/christian-dior-sauvage-100ml-edt-for-men",
+      "title": "Christian Dior Sauvage 100ml Eau De Toilette for Men | Perfume Palace",
+      "seconds": 14,
+      "timedOut": false,
+      "view": {
+        "status": "",
+        "heading": "Sauvage – Christian Dior",
+        "concentration": "Eau de Toilette",
+        "notesError": "",
+        "description": "It opens with fresh citrus and a peppery bite, then shows aromatic lavender mixed with pink pepper and geranium, and settles into a warm, woody‑amber finish.",
+        "tiers": {
+          "Top": [
+            "Calabrian bergamot",
+            "Sichuan pepper"
+          ],
+          "Heart": [
+            "Provençal lavender",
+            "Pink pepper",
+            "Geranium",
+            "Elemi resin"
+          ],
+          "Base": [
+            "Ambrox",
+            "Patchouli",
+            "Vetiver"
+          ]
+        },
+        "badge": "Using Groq",
+        "progress": "12 of 12 shops checked",
+        "pricesNote": [
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)",
+          "Not found (search unavailable)"
+        ],
+        "prices": [
+          {
+            "shop": "Perfume Palace",
+            "text": "Perfume Palace: ₹12,400You are here",
+            "href": "https://perfumepalace.in/products/christian-dior-sauvage-100ml-edt-for-men",
+            "reason": ""
+          },
+          {
+            "shop": "AAR Fragrances",
+            "text": "AAR FragrancesNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Amazon",
+            "text": "AmazonNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Belvish",
+            "text": "BelvishNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Fragstalk",
+            "text": "FragstalkNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Friday Charm",
+            "text": "Friday CharmNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "MOM Perfumes",
+            "text": "MOM PerfumesNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Nykaa",
+            "text": "NykaaNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Perfume Addiction",
+            "text": "Perfume AddictionNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Perfume Network",
+            "text": "Perfume NetworkNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Scentira",
+            "text": "ScentiraNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          },
+          {
+            "shop": "Splash Fragrance",
+            "text": "Splash FragranceNot found (search unavailable)the AI could not read the page (No AI provider is reachable); web search is unavailable",
+            "href": null,
+            "reason": "the AI could not read the page (No AI provider is reachable); web search is unavailable"
+          }
+        ],
+        "dupesNote": [
+          "Fragrantica data wasn't available, so these are AI suggestions only.",
+          "Price not found",
+          "Price not found",
+          "Price not found",
+          "Price not found"
+        ],
+        "dupesError": "",
+        "dupes": [
+          {
+            "name": "Dylan Blue – Versace",
+            "sim": "85% similar",
+            "confirmed": false,
+            "price": "Price not found",
+            "href": null
+          },
+          {
+            "name": "Chrome – Azzaro",
+            "sim": "80% similar",
+            "confirmed": false,
+            "price": "Price not found",
+            "href": null
+          },
+          {
+            "name": "Legend Spirit – Mont Blanc",
+            "sim": "78% similar",
+            "confirmed": false,
+            "price": "Price not found",
+            "href": null
+          },
+          {
+            "name": "Club de Nuit Intense Man – Armaf",
+            "sim": "70% similar",
+            "confirmed": false,
+            "price": "Price not found",
+            "href": null
+          },
+          {
+            "name": "Man Silver – Zara",
+            "sim": "68% similar",
+            "confirmed": false,
+            "price": "Check price",
+            "href": null
+          },
+          {
+            "name": "Classic Black – Jaguar",
+            "sim": "65% similar",
+            "confirmed": false,
+            "price": "Check price",
+            "href": null
+          },
+          {
+            "name": "Hawas – Rasasi",
+            "sim": "60% similar",
+            "confirmed": false,
+            "price": "Check price",
+            "href": null
+          },
+          {
+            "name": "Invictus – Paco Rabanne",
+            "sim": "58% similar",
+            "confirmed": false,
+            "price": "Check price",
+            "href": null
+          }
+        ]
+      },
+      "geminiStatuses": {
+        "groq 200": 3,
+        "groq 429": 1
+      },
+      "shopFetchStatuses": {
+        "Perfume Network": [
+          302,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Scentira": [
+          302,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Fragstalk": [
+          302,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "MOM Perfumes": [
+          302,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Belvish": [
+          302,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Friday Charm": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Amazon": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Perfume Addiction": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Nykaa": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "AAR Fragrances": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Splash Fragrance": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "Perfume Palace": [
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    }
+  ]
+}

@@ -63,6 +63,8 @@ The extension uses Gemini first. When the Gemini free limit runs out, and for an
 2. In **Options**, paste it in the OpenRouter section and click **Save**. The default model is `openrouter/free`, which picks one of OpenRouter's free models; you can type another model name.
 3. Press **Test** to check that the key and model are accepted.
 
+In a real test, Groq answered the small requests (detecting the perfume, notes, dupes) and refused the big ones (shop pages) because its free per-minute token limit is small; those went on to OpenRouter automatically. So Groq alone is not enough for the Prices card: set up both, or Groq plus Ollama.
+
 Both sections have **Replace key** and **Remove key**, like Gemini's. The keys stay in this browser. When Groq or OpenRouter answers, the page text goes to that service instead of to Gemini, so only add a key if you are fine with that. Google Search (for blocked shops) is still Gemini-only.
 
 **Ollama (backup)**
@@ -117,6 +119,7 @@ npm test              # unit tests
 npm run e2e           # browser tests of the notes card (needs a test Ollama, see the file header)
 npm run e2e:phase23   # browser tests of prices, shops and dupes (fully offline, nothing to set up)
 npm run e2e:real      # real Gemini key + your real shops + a real product page (see below)
+npm run e2e:real-cloud  # the same with Groq and/or OpenRouter instead of Gemini (REAL_CLOUD=groq,openrouter)
 ```
 
 `npm run e2e:real` reads your Gemini key from `e2e/.gemini-key` (one line, git-ignored), runs a full lookup on real shop pages and prints what happened. It uses real Gemini quota (a few dozen requests per fresh lookup), so running it often eats into the free daily limit. `node e2e/gemini-models.mjs` lists the models your key can use and tests each. Findings so far are in [docs/acceptance/real-world.md](docs/acceptance/real-world.md).

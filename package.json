@@ -12,7 +12,8 @@
     "icons": "node scripts/make-icons.mjs",
     "e2e": "node e2e/phase1.mjs",
     "e2e:phase23": "node e2e/phase23.mjs",
-    "e2e:real": "node e2e/real.mjs"
+    "e2e:real": "node e2e/real.mjs",
+    "e2e:real-cloud": "node e2e/real-cloud.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.7",

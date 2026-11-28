@@ -123,3 +123,12 @@ Changed: depth 30; estimate 80% minus 2 per place (never below 40%); `+15` for b
 - **Click a dupe, then Back returns to the original: works** (user report). Task 11.1 also names Amazon.in, so it stays open until that half is done.
 - User point: Luna Rossa Carbon and Ventana Pour Homme are on Fragrantica's list yet showed no mark, because "Confirmed" meant "the AI and Fragrantica both named it". Now every dupe on Fragrantica's list carries a mark: "Confirmed by Fragrantica" (both) or "On Fragrantica's list" (Fragrantica only); a dupe with no mark came from the AI alone.
 
+## Groq and OpenRouter with real keys (2026-11-29)
+
+Run with `REAL_CLOUD=... npm run e2e:real-cloud` on the Perfume Palace Sauvage page: real shops, no Gemini key, local Ollama unreachable. Results (statuses only) are in `real-run-groq.json` and `real-run-groq+openrouter.json`.
+
+- **Both keys work.** A direct request to each service with the default model answered in under a second (Groq, `openai/gpt-oss-120b`) and 2 to 5 seconds (OpenRouter, `openrouter/free`). Groq reported limits of 1,000 requests a day and 8,000 tokens a minute.
+- **Groq alone is not enough.** It answered 3 requests (detection, notes, dupes), then hit its rate limit; with no other AI all 11 other shops failed ("No AI provider is reachable").
+- **Groq + OpenRouter works end to end.** 223 s. Groq: 1 rate-limit answer (429) and 8 "request too large" answers (413, the shop pages are bigger than its per-minute token limit); the router moved each on to OpenRouter (27 answers, all 200). Badge "Using OpenRouter". Sauvage detected, notes correct, 9 of 12 shops priced with the same prices as earlier runs, 6 dupes (2 priced). Belvish failed once because OpenRouter's random free model returned an unreadable answer twice; Amazon and Scentira did not list the perfume, as before.
+- **OpenRouter's free router picks a different model each time** (a 1.7B model and a larger one in two consecutive test requests), so answer quality varies.
+
