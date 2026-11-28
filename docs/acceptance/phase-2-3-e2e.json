@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-21T13:41:26.637Z",
+  "when": "2026-11-28T21:18:48.317Z",
   "live": false,
   "results": [
     {
@@ -168,7 +168,7 @@
       "id": "FR4-price-best",
       "name": "A dupe shows its best price from the shop list, with a link (Shop C ₹2,400 beats Shop D ₹2,500 and Shop A ₹2,650)",
       "pass": true,
-      "detail": "₹2,400 at Shop C -> http://shop-c.test:54638/p/cdnim-105"
+      "detail": "₹2,400 at Shop C -> http://shop-c.test:56646/p/cdnim-105"
     },
     {
       "id": "FR4-price-missing",
@@ -285,6 +285,24 @@
       "detail": ""
     },
     {
+      "id": "FALLBACK-busy",
+      "name": "Gemini answering 503 to the notes request: tried 3 times, then answered by Ollama (no error)",
+      "pass": true,
+      "detail": "Gemini notes attempts: 3, notes shown: true, error cards: 0"
+    },
+    {
+      "id": "FALLBACK-badge",
+      "name": "The \"Using local model\" badge appears",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "FALLBACK-others",
+      "name": "Other cards are not moved to the local model by one busy request (dupes still came from Gemini)",
+      "pass": true,
+      "detail": "Gemini calls: detect, notes, dupes, frag-search"
+    },
+    {
       "id": "CURRENCY-no-invented",
       "name": "The AI's converted figure (15,500, from EUR 151) is not shown as a price anywhere",
       "pass": true,
@@ -307,6 +325,54 @@
       "name": "On a page that shows euros and is not one of your shops: no savings, and the card says the page's price could not be read",
       "pass": true,
       "detail": "0 rows with savings"
+    },
+    {
+      "id": "CLOUD-options-order",
+      "name": "The AI sections appear in the order Gemini, Groq, OpenRouter, Ollama",
+      "pass": true,
+      "detail": "Shops | Gemini (main AI) | Groq (second AI, optional) | OpenRouter (third AI, optional) | Ollama (local backup)"
+    },
+    {
+      "id": "CLOUD-remove-key",
+      "name": "Remove key deletes the Groq key at once and it stays gone after a reload (the Gemini key is untouched)",
+      "pass": true,
+      "detail": "mask shown: true, stored groq key: \"\", gemini key kept: true, empty box after reload: true"
+    },
+    {
+      "id": "CLOUD-test-button",
+      "name": "Test says \"works\" for a good key, \"rejected\" for a refused one, and \"limit used up\" for a rate limit",
+      "pass": true,
+      "detail": "good: \"Works: the key and model were accepted.\" | bad: \"Groq rejected the key.\" | limit: \"The key is fine, but its free limit is used up right now.\" | openrouter good: \"Works: the key and model were accepted.\""
+    },
+    {
+      "id": "CLOUD-none",
+      "name": "With no Groq or OpenRouter key, a normal lookup never contacts them and shows no badge",
+      "pass": true,
+      "detail": "calls to Groq/OpenRouter: 0"
+    },
+    {
+      "id": "CLOUD-groq",
+      "name": "Gemini out of quota with a Groq key: Groq answers (detection, notes) and the badge says \"Using Groq\"",
+      "pass": true,
+      "detail": "badge \"Using Groq\", Groq answered: detect, notes, dupes, price, batch"
+    },
+    {
+      "id": "CLOUD-openrouter",
+      "name": "Gemini and Groq out of quota: OpenRouter answers and the badge says \"Using OpenRouter\"",
+      "pass": true,
+      "detail": "badge \"Using OpenRouter\", OpenRouter answered: detect, notes, dupes, price, batch"
+    },
+    {
+      "id": "CLOUD-key-warning",
+      "name": "A refused Groq key does not stop the lookup: OpenRouter answers and the panel says Groq rejected its key (once)",
+      "pass": true,
+      "detail": "badge \"Using OpenRouter\", warning: \"Groq rejected its key. Check it in Options.\""
+    },
+    {
+      "id": "CLOUD-gemini-key-error",
+      "name": "A refused Gemini key is still shown as an error and Groq is not used",
+      "pass": true,
+      "detail": "calls to Groq/OpenRouter: 0"
     },
     {
       "id": "WORKER-premise",

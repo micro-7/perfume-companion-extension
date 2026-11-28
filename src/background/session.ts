@@ -113,12 +113,19 @@ export class LookupSession {
     const send = (msg: ServerMessage) => {
       if (!ac.signal.aborted) this.deps.send(msg);
     };
-    let announced = false;
+    // Each non-Gemini AI is announced once per lookup, and each refused key is reported once.
+    const announced = new Set<string>();
     const generate: Generate = async (req, signal) => {
       const result = await this.deps.generate(req, signal ?? ac.signal);
-      if (result.provider === 'ollama' && !announced) {
-        announced = true;
-        send({ type: 'provider:fallback' });
+      if (result.provider !== 'gemini' && !announced.has(result.provider)) {
+        announced.add(result.provider);
+        send({ type: 'provider:fallback', provider: result.provider });
+      }
+      for (const k of result.rejectedKeys ?? []) {
+        if (!announced.has(`key:${k}`)) {
+          announced.add(`key:${k}`);
+          send({ type: 'provider:keyRejected', provider: k });
+        }
       }
       return result;
     };

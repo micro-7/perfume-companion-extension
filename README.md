@@ -3,7 +3,7 @@
 **[Download the latest release](https://github.com/micro-7/perfume-companion-extension/releases/latest)**
 
 **Install (no build needed)**
-1. On the release page, download `perfume-companion-v1.0.0.zip` (under **Assets**).
+1. On the release page, download `perfume-companion-v1.1.0.zip` (under **Assets**).
 2. Unzip it into a folder you will keep (Chrome loads the extension from that folder, so don't delete it).
 3. Open `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and choose the unzipped folder.
 4. Click the puzzle-piece icon in Chrome's toolbar and pin **Perfume Companion**, so its icon stays visible.
@@ -44,14 +44,26 @@ npm run dev        # rebuild on every change
 
 ## Set up the AI
 
-The extension uses Gemini first and switches to a local Ollama model when the Gemini free limit runs out, and for any single request that Gemini still fails after waiting and retrying (repeated 503 "high demand" errors, a 45 s timeout, no connection). A rejected API key is shown as an error, not hidden behind the fallback.
+The extension uses Gemini first. When the Gemini free limit runs out, and for any single request that Gemini still fails after waiting and retrying (repeated 503 "high demand" errors, a 45 s timeout, no connection), it moves on to the next AI in this order: **Groq**, then **OpenRouter**, then a local **Ollama** model. Groq and OpenRouter are optional: an AI without a key is skipped, so with only a Gemini key it behaves as it always has. A rejected Gemini key is shown as an error, not hidden behind the fallback; a rejected Groq or OpenRouter key is skipped and the panel says to check that key.
 
 **Gemini (main)**
 1. Get a free key at <https://aistudio.google.com/apikey>.
-2. Open the extension's **Options** page and paste the key. It is stored only in this browser (`chrome.storage.local`); it is never in the code. **Replace key** swaps it; **Remove key** deletes it at once (the extension then uses only the local model).
+2. Open the extension's **Options** page and paste the key. It is stored only in this browser (`chrome.storage.local`); it is never in the code. **Replace key** swaps it; **Remove key** deletes it at once (the extension then uses the other AIs you set up).
 3. The default model is `gemini-flash-lite-latest` (fast and reliable on a free key). The plain `gemini-flash-latest` was often overloaded, `gemini-3.5-flash` answers but is too slow (requests run past the 45 s limit, so it ends up on the local model anyway), and the older 2.5 models are closed to new keys. If a model starts failing, `node e2e/gemini-models.mjs` shows what your key can use.
-4. **Daily limit.** A free key allows only so many requests per model per day, and one lookup makes many (each shop, and each automatically priced dupe, is a request). When the limit is used up, the panel shows **Using local model** until it resets (about once a day).
+4. **Daily limit.** A free key allows only so many requests per model per day, and one lookup makes many (each shop, and each automatically priced dupe, is a request). When the limit is used up, the next AI answers instead (the panel shows **Using Groq**, **Using OpenRouter** or **Using local model**) until Gemini's limit resets (about once a day).
 5. **Web search is optional.** The "via search" fallback for blocked shops and the Fragrantica lookup from non-Fragrantica pages use Gemini's Google Search tool, which some free keys cannot use at all. Without it everything else still works; those two features degrade (a blocked shop shows "Not found (search unavailable)", and dupes come from the AI alone unless you are on a Fragrantica page).
+
+**Groq (second AI, optional)**
+1. Get a free key from the Groq console: <https://console.groq.com/keys>.
+2. In **Options**, paste it in the Groq section and click **Save**. The default model is `openai/gpt-oss-120b`; you can type another model name.
+3. Press **Test** to check that the key and model are accepted.
+
+**OpenRouter (third AI, optional)**
+1. Get a key at <https://openrouter.ai/keys>.
+2. In **Options**, paste it in the OpenRouter section and click **Save**. The default model is `openrouter/free`, which picks one of OpenRouter's free models; you can type another model name.
+3. Press **Test** to check that the key and model are accepted.
+
+Both sections have **Replace key** and **Remove key**, like Gemini's. The keys stay in this browser. When Groq or OpenRouter answers, the page text goes to that service instead of to Gemini, so only add a key if you are fine with that. Google Search (for blocked shops) is still Gemini-only.
 
 **Ollama (backup)**
 1. Install Ollama and pull a model, for example `ollama pull qwen3:8b`.
@@ -62,7 +74,7 @@ The extension uses Gemini first and switches to a local Ollama model when the Ge
 
 The extension ID changes if you move the folder you loaded, so update `OLLAMA_ORIGINS` if that happens.
 
-A local model is slower and less exact than Gemini. The extension checks its answers: the perfume must be the one named in the page title or address (not one from a sidebar or ad), a whole shop title is cut down to the perfume's name, and on Fragrantica the address is used if the model keeps getting it wrong. Pick a model that fits your graphics card: on a 4 GB laptop GPU, `qwen3.5:4b` or `qwen3:8b` work; much larger models (e.g. 27b) run mostly on the CPU and are very slow. Don't run a second Ollama server at the same time, as two servers loading models onto a small GPU fail with "HTTP 500".
+A local model is slower and less exact than Gemini. The extension checks its answers (and those of Groq and OpenRouter, whose free models vary the same way): the perfume must be the one named in the page title or address (not one from a sidebar or ad), a whole shop title is cut down to the perfume's name, and on Fragrantica the address is used if the model keeps getting it wrong. Pick a model that fits your graphics card: on a 4 GB laptop GPU, `qwen3.5:4b` or `qwen3:8b` work; much larger models (e.g. 27b) run mostly on the CPU and are very slow. Don't run a second Ollama server at the same time, as two servers loading models onto a small GPU fail with "HTTP 500".
 
 ## Set up your shops
 
@@ -91,7 +103,7 @@ On a Fragrantica page the extension may scroll the page down for a moment to loa
 
 ## If something looks wrong
 
-- **Which build is loaded?** Open the extension's Options and read the line at the bottom ("Version 1.0.0, built <date time>"). After `npm run build`, click the **reload arrow** on `chrome://extensions`. Do not click Remove: that wipes your Gemini key, shops and site access.
+- **Which build is loaded?** Open the extension's Options and read the line at the bottom ("Version 1.1.0, built <date time>"). After `npm run build`, click the **reload arrow** on `chrome://extensions`. Do not click Remove: that wipes your Gemini key, shops and site access.
 - **Old results showing?** Dupe lists and prices are saved under a version, so a new build never reuses what an older build saved. Notes and dupe lists written by the local Ollama model are never saved.
 - **"Connection lost"?** Chrome stops the extension's background worker when it is idle. The extension keeps it awake during a lookup and reconnects by itself if it is stopped; after 3 failed tries it shows a **Try again** button.
 - **A shop shows no price?** The reason is written under it (blocked page, perfume not listed, price not written in rupees, web search unavailable). If nearly every shop shows no price, check the perfume name at the top of the Notes card: a wrong name means every shop was searched for the wrong thing.

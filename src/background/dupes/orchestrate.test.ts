@@ -87,7 +87,7 @@ describe('lookupDupes', () => {
 
   describe('lists written by the local Ollama model', () => {
     const answerFor = (req: { prompt: string }) => (isFrag(req) ? fragAnswer : llmAnswer);
-    const withProvider = (provider: 'gemini' | 'ollama', handler = answerFor) => {
+    const withProvider = (provider: 'gemini' | 'groq' | 'openrouter' | 'ollama', handler = answerFor) => {
       const generate = fakeGenerate(handler as never, provider);
       const cache = memoryCache();
       return { generate, cache, deps: { generate, cache, signal: new AbortController().signal, fetchImpl: fakeFetch({}) } };
@@ -98,6 +98,18 @@ describe('lookupDupes', () => {
       const r = await lookupDupes(sauvage, frPage, t.deps);
       expect(r.dupes.length).toBeGreaterThan(0);
       expect(t.cache.store.size).toBe(0);
+    });
+
+    it('stores a list written by Groq or OpenRouter and serves it next time, the same way as a Gemini list', async () => {
+      for (const provider of ['groq', 'openrouter'] as const) {
+        const t = withProvider(provider);
+        await lookupDupes(sauvage, frPage, t.deps);
+        expect(t.cache.store.size).toBe(1);
+        const calls = t.generate.calls.length;
+        const again = await lookupDupes(sauvage, frPage, t.deps);
+        expect(t.generate.calls.length).toBe(calls); // served from the saved list
+        expect(again.dupes.length).toBeGreaterThan(0);
+      }
     });
 
     it('asks again next time, and a later Gemini list replaces it and is stored', async () => {

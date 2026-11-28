@@ -3,6 +3,12 @@ export interface Settings {
   geminiModel: string;
   /** Max Gemini requests per minute (kept under the free-tier limit). */
   geminiRpm: number;
+  /** Optional second AI. Empty = not used. */
+  groqApiKey: string;
+  groqModel: string;
+  /** Optional third AI. Empty = not used. */
+  openrouterApiKey: string;
+  openrouterModel: string;
   ollamaUrl: string;
   /** null = pick the best installed model automatically. */
   ollamaModel: string | null;
@@ -13,6 +19,11 @@ export const DEFAULT_SETTINGS: Settings = {
   // Fast, reliable alias. (The plain Flash alias was overloaded and often answered 503 on a free key.)
   geminiModel: 'gemini-flash-lite-latest',
   geminiRpm: 10,
+  groqApiKey: '',
+  groqModel: 'openai/gpt-oss-120b',
+  openrouterApiKey: '',
+  // OpenRouter's router that picks one of its free models.
+  openrouterModel: 'openrouter/free',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: null,
 };

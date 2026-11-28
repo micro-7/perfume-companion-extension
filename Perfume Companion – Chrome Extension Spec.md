@@ -77,16 +77,17 @@ Status (2026-11-21): v1 is built and tested. The detailed, up-to-date requiremen
 ## Technical Notes
 
 - Chrome Manifest V3: side panel API; the page text is read only when the icon is clicked (`activeTab` + `scripting`, no content script); a background service worker makes the API calls and is kept awake during a lookup.
-- LLM: Gemini API (free tier) via the user's API key, default model `gemini-flash-lite-latest`. Fallback: switch automatically to a local Ollama model on the user's PC (best available local model, configurable in options) when the Gemini free-tier limit is exhausted, and also when Gemini stays busy or times out after retries. A rejected key is shown as an error, not hidden behind the fallback. Ollama must allow the extension's origin (OLLAMA\_ORIGINS).
-- Notes and dupe lists written by the local model are shown but never saved, so a Gemini answer replaces them next time. Prices are saved for 12 hours.
-- Store the API key and shop list in chrome.storage. The options page can replace or remove the key.
-- Keep the API key out of the codebase, so the extension is ready to publish later (the build fails if a key-like string is found).
+- LLM: Gemini API (free tier) via the user's API key, default model `gemini-flash-lite-latest`. Fallbacks, in this order: Groq (second AI, optional), OpenRouter (third AI, optional), then a local Ollama model on the user's PC (best available local model, configurable in options). The next AI answers when the Gemini free-tier limit is exhausted, and also when Gemini stays busy or times out after retries; an AI without a key is skipped. A rejected Gemini key is shown as an error, not hidden behind the fallback; a rejected Groq or OpenRouter key is skipped with a warning. The panel badge names the AI that answered ("Using Groq", "Using OpenRouter", "Using local model"). Ollama must allow the extension's origin (OLLAMA\_ORIGINS). Google Search stays Gemini-only.
+- Notes and dupe lists written by the local model are shown but never saved, so a cloud AI's answer replaces them next time; those from Gemini, Groq or OpenRouter are saved for 30 days. Prices are saved for 12 hours.
+- Privacy: the page text goes to whichever AI answers (Gemini, or Groq or OpenRouter if the user added a key for them, or stays on the PC with Ollama). Nothing is sent before the icon is clicked.
+- Store the API keys and shop list in chrome.storage. The options page can replace or remove each key.
+- Keep API keys out of the codebase, so the extension is ready to publish later (the build fails if a Google, Groq or OpenRouter key-like string is found).
 
 ## Decisions and Open Items
 
 - Shop list (decided): 12 shops, bundled in `src/config/shops.default.json` and editable in the options page: Perfume Palace, Friday Charm, Perfume Addiction, Perfume Network, AAR Fragrances, Scentira, Splash Fragrance, Belvish, Fragstalk, MOM Perfumes, Amazon.in, Nykaa.
 - Price fetching (decided): the extension fetches each shop's search page from the user's browser, Gemini extracts the price from the HTML, and Gemini's Google Search grounding is the fallback when a shop blocks the request.
 - Google Search grounding (known limit): the current free key has no quota for it, so blocked shops (e.g. Nykaa) show "Not found (search unavailable)", and Fragrantica's list is read only when the user is on a Fragrantica page. Everything else works without it.
-- LLM (decided): Gemini API, free tier. The free daily limit is per model; when it runs out the extension uses the local model until it resets.
+- LLM (decided): Gemini API, free tier, with optional Groq and OpenRouter keys and a local Ollama model as fallbacks. The free daily limit is per model; when it runs out the next AI answers until it resets.
 - Dupes (decided): whole Fragrantica carousel listed, up to 30; best 4 priced automatically.
 - Currency (decided): all prices in Indian rupees (₹).

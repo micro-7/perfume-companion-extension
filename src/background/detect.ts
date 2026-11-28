@@ -151,7 +151,7 @@ export function looksLikeProductPage(page: PageData): boolean {
 }
 
 /** Turns the model's answer into a Detection. A perfume needs both a name and a brand. */
-export function toDetection(raw: RawDetection, page: PageData, fromLocalModel = false): Detection {
+export function toDetection(raw: RawDetection, page: PageData, fromOtherAi = false): Detection {
   const siteName = raw.siteName || page.meta['og:site_name'] || hostname(page.url);
   const noNotes: Notes = { top: [], heart: [], base: [], flat: [] };
   if (!raw.found || !raw.name || !raw.brand) {
@@ -162,7 +162,7 @@ export function toDetection(raw: RawDetection, page: PageData, fromLocalModel = 
   // Only for the small local model (Gemini's answer is used as before): if it picked a price that
   // the page shows rarely while another price is shown 3+ times and at least 3x as often, it
   // probably took another product's price (₹298 for a ₹17,900 perfume), so use the common one.
-  const common = fromLocalModel && modelPrice != null ? mostRepeatedPrice(`${page.title}\n${page.text}`) : null;
+  const common = fromOtherAi && modelPrice != null ? mostRepeatedPrice(`${page.title}\n${page.text}`) : null;
   const pagePrice =
     modelPrice != null && common && common.amount !== modelPrice && common.count >= 3 && common.count >= 3 * Math.max(1, countOf(page, modelPrice))
       ? common.amount
@@ -270,9 +270,10 @@ export async function detectPerfume(
     parse: parseDetection,
   };
   const first = await generate(req, signal);
-  const firstDetection = toDetection(first.data, page, first.provider === 'ollama');
-  // Gemini's answer is used as it is. Everything below is only for the small local model.
-  if (first.provider !== 'ollama') return firstDetection;
+  const firstDetection = toDetection(first.data, page, first.provider !== 'gemini');
+  // Gemini's answer is used as it is. Everything below is only for the other AIs (the small local
+  // model, and the free models on Groq and OpenRouter, whose quality varies the same way).
+  if (first.provider === 'gemini') return firstDetection;
 
   // The local model's answer is trusted if the perfume it names is the one in the page's title or
   // address. If it named something else (a perfume from the sidebar, ads or reviews) or said "not a
@@ -307,7 +308,7 @@ export async function detectPerfume(
   let secondDetection: Detection;
   try {
     const second = await generate(again, signal);
-    secondDetection = toDetection(second.data, page, second.provider === 'ollama');
+    secondDetection = toDetection(second.data, page, second.provider !== 'gemini');
   } catch (e) {
     // The extra request is only a check. If it fails, the first answer stands, as it did before
     // the check existed (never turn a good answer into an error).

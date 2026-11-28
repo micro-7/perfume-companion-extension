@@ -15,6 +15,19 @@ export class QuotaExceededError extends LlmError {
 /** Bad or missing API key / permission problem. Never triggers the Ollama fallback. */
 export class AuthError extends LlmError {}
 
+/**
+ * Groq or OpenRouter rejected its API key (HTTP 401/403). Unlike Gemini's bad key this does not stop
+ * the lookup: that AI is skipped and the user is told to check the key.
+ */
+export class ProviderKeyError extends LlmError {
+  constructor(
+    public provider: 'groq' | 'openrouter',
+    message = 'API key rejected',
+  ) {
+    super(message);
+  }
+}
+
 export class ServerError extends LlmError {
   /** False for errors that retrying will not fix soon (for example a request that timed out). */
   constructor(message: string, public retryable = true) {
@@ -48,6 +61,8 @@ export class NoProviderError extends LlmError {
     public hadGeminiKey: boolean,
     /** Why Gemini did not answer: its quota ran out, or it was busy or unreachable. */
     public geminiProblem?: 'quota' | 'busy',
+    /** What went wrong with Groq and OpenRouter (only those that had a key). */
+    public cloudProblems: Array<{ provider: 'groq' | 'openrouter'; problem: 'quota' | 'busy' | 'unreadable' | 'key' }> = [],
   ) {
     super('No AI provider is reachable');
   }
@@ -59,6 +74,15 @@ export function describeError(e: unknown): string {
     const c = e.ollamaCause;
     if (c instanceof OriginNotAllowedError) {
       return `Ollama is running but blocked this extension. Set OLLAMA_ORIGINS to include ${c.origin} and restart Ollama.`;
+    }
+    if (e.cloudProblems.length > 0) {
+      // Groq or OpenRouter were set up and also could not answer: name every AI that was tried.
+      const names = [
+        ...(e.hadGeminiKey && e.geminiProblem ? ['Gemini'] : []),
+        ...e.cloudProblems.map((c) => (c.provider === 'groq' ? 'Groq' : 'OpenRouter')),
+      ];
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+      return `${list} could not answer right now (quota used up, busy or key refused), and Ollama is not reachable. Check Options, try again later, or start Ollama.`;
     }
     if (e.geminiProblem === 'busy') {
       return 'Gemini is busy or not reachable right now, and Ollama is not reachable either. Try again in a moment, or start Ollama (see Options).';

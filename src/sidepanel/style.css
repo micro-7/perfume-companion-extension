@@ -31,6 +31,8 @@ body {
 }
 header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 header.top h1 { font-size: 15px; margin: 0; }
+.key-warning { font-size: 12px; color: var(--warn, #b45309); margin: 4px 0 0; }
+.key-warning p { margin: 2px 0; }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--accent); margin-left: 8px; }
 button, .linklike {
   font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--card);
@@ -85,5 +87,5 @@ button.dupe-main:hover { border-color: var(--accent); }
 .bar { width: 80px; height: 6px; border-radius: 99px; background: var(--chip); overflow: hidden; }
 .fill { display: block; height: 100%; background: var(--accent); }
 .dupe-price { margin-top: 4px; font-size: 13px; }
-:root { --ok: #067647; }
-@media (prefers-color-scheme: dark) { :root { --ok: #47cd89; } }
+:root { --ok: #067647; --warn: #b54708; }
+@media (prefers-color-scheme: dark) { :root { --ok: #47cd89; --warn: #fdb022; } }

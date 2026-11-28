@@ -30,7 +30,7 @@ function generateFrom(...answers: unknown[]): Generate & { calls: number } {
   return generateWith('gemini', ...answers);
 }
 
-function generateWith(provider: 'gemini' | 'ollama', ...answers: unknown[]): Generate & { calls: number } {
+function generateWith(provider: 'gemini' | 'groq' | 'openrouter' | 'ollama', ...answers: unknown[]): Generate & { calls: number } {
   let i = 0;
   const fn = (async (req: { parse: (x: unknown) => unknown }) => {
     fn.calls++;
@@ -109,6 +109,18 @@ describe('getNotes', () => {
     const r = await getNotes(generateWith('ollama', answer('Fresh and peppery.')), perfume, none, undefined, { cache });
     expect(r.description).toBe('Fresh and peppery.');
     expect(cache.store.size).toBe(0);
+  });
+
+  it('stores notes written by Groq or OpenRouter, the same way as Gemini notes, and serves them next time', async () => {
+    for (const provider of ['groq', 'openrouter'] as const) {
+      const cache = fakeCache();
+      await getNotes(generateWith(provider, answer('Fresh and peppery.')), perfume, none, undefined, { cache });
+      expect(cache.store.size).toBe(1);
+      const again = generateWith('gemini', answer('Should not be asked.'));
+      const r = await getNotes(again, perfume, none, undefined, { cache });
+      expect(again.calls).toBe(0);
+      expect(r.description).toBe('Fresh and peppery.');
+    }
   });
 
   it('a later Gemini answer replaces the local one and is stored', async () => {

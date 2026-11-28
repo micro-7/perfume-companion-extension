@@ -327,3 +327,42 @@ describe('local model repeats the brand as the name (Up At Dawn by Maison Martin
     expect(generate.calls).toHaveLength(1);
   });
 });
+
+describe('Groq and OpenRouter answers get the same checks as the local model', () => {
+  const frag = page({
+    url: 'https://www.fragrantica.com/perfume/Dior/Sauvage-31861.html',
+    title: 'Sauvage Dior cologne - a fragrance for men 2015',
+    text: 'Sauvage Dior for men Perfume Encyclopedia Latest Reviews Cool Water YVIDOFF',
+  });
+  const wrong = () => raw({ name: 'Cool Water', brand: 'YVIDOFF', concentration: 'Parfum' });
+
+  for (const provider of ['groq', 'openrouter'] as const) {
+    it(`${provider}: a perfume from the sidebar is replaced by the one in the address`, async () => {
+      const generate = fakeGenerate(wrong, provider);
+      const d = await detectPerfume(generate, frag);
+      expect(d.perfume).toMatchObject({ name: 'Sauvage', brand: 'Dior' });
+      expect(generate.calls).toHaveLength(2);
+    });
+
+    it(`${provider}: asks again when it says "not a perfume" on a priced shop page`, async () => {
+      let n = 0;
+      const generate = fakeGenerate(() => (n++ === 0 ? raw({ found: false }) : raw()), provider);
+      const d = await detectPerfume(generate, page({ text: 'Dior Sauvage 100ml ₹9,200 Add to cart' }));
+      expect(d.found).toBe(true);
+      expect(generate.calls).toHaveLength(2);
+    });
+
+    it(`${provider}: a rarely shown price is replaced by the common one`, () => {
+      const amazon = page({ text: '₹17,900 ₹17,900 ₹17,900 ₹17,900 EMI ₹629 Other sellers ₹298 delivery' });
+      const d = toDetection(parseDetection(raw({ currentPrice: { amountInr: 298, siteName: 'Amazon' } })), amazon, true);
+      expect(d.currentPrice.amountInr).toBe(17900);
+    });
+  }
+
+  it('Gemini is still used as it is: no extra request, no replacement', async () => {
+    const generate = fakeGenerate(wrong, 'gemini');
+    const d = await detectPerfume(generate, frag);
+    expect(d.perfume?.name).toBe('Cool Water');
+    expect(generate.calls).toHaveLength(1);
+  });
+});

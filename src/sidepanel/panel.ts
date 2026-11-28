@@ -57,6 +57,10 @@ export class PanelView {
   private readonly back = el('div', 'back-bar');
   private readonly cards = el('div', 'cards');
   private readonly badge = el('span', 'badge', 'Using local model');
+  /** Which non-Gemini AIs answered during this lookup (the badge names them). */
+  private readonly answeredBy = new Set<'groq' | 'openrouter' | 'ollama'>();
+  /** Short warnings, e.g. a refused Groq key. */
+  private readonly warn = el('div', 'key-warning');
 
   private state: CardsState | null = null;
   /** A lookup was started and has not yet reached detection (or failed before it). */
@@ -78,7 +82,8 @@ export class PanelView {
     header.append(title, button('Options', () => this.actions.openOptions()));
     this.status.hidden = true;
     this.back.hidden = true;
-    root.replaceChildren(header, this.back, this.status, this.cards);
+    this.warn.hidden = true;
+    root.replaceChildren(header, this.warn, this.back, this.status, this.cards);
   }
 
   /** Shown before the first lookup message arrives, and when the connection drops. */
@@ -111,6 +116,9 @@ export class PanelView {
         this.state = null;
         this.loading = true;
         this.badge.hidden = true;
+        this.answeredBy.clear();
+        this.warn.hidden = true;
+        this.warn.replaceChildren();
         this.cards.replaceChildren();
         this.renderBack();
         this.setStatus(loadingLine(exploring ? 'Looking this one up…' : 'Reading this page…'));
@@ -185,9 +193,27 @@ export class PanelView {
         this.render();
         break;
       case 'provider:fallback':
-        this.badge.hidden = false;
+        this.answeredBy.add(msg.provider ?? 'ollama');
+        this.showBadge();
         break;
+      case 'provider:keyRejected': {
+        const name = msg.provider === 'groq' ? 'Groq' : 'OpenRouter';
+        this.warn.append(el('p', undefined, `${name} rejected its key. Check it in Options.`));
+        this.warn.hidden = false;
+        break;
+      }
     }
+  }
+
+  /** "Using Groq", "Using OpenRouter", "Using local model", or several joined with commas. */
+  private showBadge(): void {
+    const names = [
+      ...(this.answeredBy.has('groq') ? ['Groq'] : []),
+      ...(this.answeredBy.has('openrouter') ? ['OpenRouter'] : []),
+      ...(this.answeredBy.has('ollama') ? ['local model'] : []),
+    ];
+    this.badge.textContent = `Using ${names.join(', ')}`;
+    this.badge.hidden = names.length === 0;
   }
 
   // ---------- dupes: explore and go back ----------

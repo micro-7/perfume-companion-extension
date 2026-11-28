@@ -33,6 +33,13 @@ const llm = createLlm({
     return (r[GROUNDING_COOLDOWN_KEY] as number | undefined) ?? 0;
   },
   setGroundingCooldownUntil: (t) => chrome.storage.session.set({ [GROUNDING_COOLDOWN_KEY]: t }),
+  // Groq and OpenRouter are skipped after a quota error until the time they gave (kept like Gemini's).
+  getProviderCooldownUntil: async (p) => {
+    const k = `${p}CooldownUntil`;
+    const r = await chrome.storage.session.get(k);
+    return (r[k] as number | undefined) ?? 0;
+  },
+  setProviderCooldownUntil: (p, t) => chrome.storage.session.set({ [`${p}CooldownUntil`]: t }),
   origin: `chrome-extension://${chrome.runtime.id}`,
 });
 

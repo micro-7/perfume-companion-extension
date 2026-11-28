@@ -119,6 +119,45 @@ describe('PanelView', () => {
     expect(badge().hidden).toBe(true);
   });
 
+  describe('badge naming the AI that answered, and the key warning', () => {
+    const badge = () => root.querySelector<HTMLElement>('.badge')!;
+    const warning = () => root.querySelector<HTMLElement>('.key-warning')!;
+
+    it('names Groq, OpenRouter or the local model', () => {
+      view.handle({ type: 'provider:fallback', provider: 'groq' });
+      expect(badge().hidden).toBe(false);
+      expect(badge().textContent).toBe('Using Groq');
+      view.handle({ type: 'lookup:start' });
+      view.handle({ type: 'provider:fallback', provider: 'openrouter' });
+      expect(badge().textContent).toBe('Using OpenRouter');
+    });
+
+    it('a lookup answered only by the local model still reads exactly "Using local model" (old message without provider too)', () => {
+      view.handle({ type: 'provider:fallback' });
+      expect(badge().textContent).toBe('Using local model');
+      view.handle({ type: 'provider:fallback', provider: 'ollama' });
+      expect(badge().textContent).toBe('Using local model');
+    });
+
+    it('names each AI that answered, in a fixed order', () => {
+      view.handle({ type: 'provider:fallback', provider: 'ollama' });
+      view.handle({ type: 'provider:fallback', provider: 'groq' });
+      expect(badge().textContent).toBe('Using Groq, local model');
+    });
+
+    it('shows one warning line per refused key and clears it, and the badge, on the next lookup', () => {
+      expect(warning().hidden).toBe(true);
+      view.handle({ type: 'provider:keyRejected', provider: 'groq' });
+      expect(warning().hidden).toBe(false);
+      expect(warning().textContent).toBe('Groq rejected its key. Check it in Options.');
+      view.handle({ type: 'provider:fallback', provider: 'groq' });
+      view.handle({ type: 'lookup:start' });
+      expect(warning().hidden).toBe(true);
+      expect(warning().textContent).toBe('');
+      expect(badge().hidden).toBe(true);
+    });
+  });
+
   it('puts text from the page or model in as text, not HTML', () => {
     view.handle({ type: 'detect:done', perfume: { ...perfume, name: '<img src=x onerror=alert(1)>' }, currentPrice: { amountInr: null, siteName: 'x' } });
     expect(root.querySelector('.card img')).toBeNull();

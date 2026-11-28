@@ -11,7 +11,7 @@ export type Answer = unknown | Error | (() => unknown);
  */
 export function fakeGenerate(
   handler: (req: LlmRequest<unknown>) => unknown,
-  provider: 'gemini' | 'ollama' = 'gemini',
+  provider: 'gemini' | 'groq' | 'openrouter' | 'ollama' = 'gemini',
 ): Generate & { calls: Array<LlmRequest<unknown>> } {
   const calls: Array<LlmRequest<unknown>> = [];
   const fn = (async (req: LlmRequest<unknown>) => {

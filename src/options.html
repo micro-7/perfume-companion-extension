@@ -55,10 +55,56 @@
         </label>
       </section>
 
+      <section id="groq">
+        <h2>Groq (second AI, optional)</h2>
+        <p class="hint">
+          Used when Gemini's free limit runs out or Gemini is busy, before OpenRouter and the local model. Free key: <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq console</a>.
+          The key stays on this computer. When this AI answers, the page text goes to it instead of Gemini.
+        </p>
+        <div id="groq-saved" hidden>
+          <span id="groq-mask"></span>
+          <button type="button" id="groq-replace">Replace key</button>
+          <button type="button" id="groq-remove">Remove key</button>
+        </div>
+        <label id="groq-entry">API key
+          <input id="groq-key" type="password" autocomplete="off" spellcheck="false" />
+        </label>
+        <label>Model
+          <input id="groq-model" type="text" spellcheck="false" placeholder="openai/gpt-oss-120b" />
+        </label>
+        <div class="row">
+          <button type="button" id="groq-test">Test</button>
+          <span id="groq-result" role="status"></span>
+        </div>
+      </section>
+
+      <section id="openrouter">
+        <h2>OpenRouter (third AI, optional)</h2>
+        <p class="hint">
+          Used after Groq. The default model <code>openrouter/free</code> picks one of OpenRouter's free models. Free key: <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter keys</a>.
+          The key stays on this computer. When this AI answers, the page text goes to it instead of Gemini.
+        </p>
+        <div id="openrouter-saved" hidden>
+          <span id="openrouter-mask"></span>
+          <button type="button" id="openrouter-replace">Replace key</button>
+          <button type="button" id="openrouter-remove">Remove key</button>
+        </div>
+        <label id="openrouter-entry">API key
+          <input id="openrouter-key" type="password" autocomplete="off" spellcheck="false" />
+        </label>
+        <label>Model
+          <input id="openrouter-model" type="text" spellcheck="false" placeholder="openrouter/free" />
+        </label>
+        <div class="row">
+          <button type="button" id="openrouter-test">Test</button>
+          <span id="openrouter-result" role="status"></span>
+        </div>
+      </section>
+
       <section id="ollama">
         <h2>Ollama (local backup)</h2>
         <p class="hint">
-          Used automatically when the Gemini free limit runs out. Ollama must allow this extension:
+          Used last, when Gemini (and Groq and OpenRouter, if you set them up) cannot answer. Ollama must allow this extension:
           set the environment variable <code>OLLAMA_ORIGINS</code> to include
           <code id="origin"></code> and restart Ollama.
         </p>

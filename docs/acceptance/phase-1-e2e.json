@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-21T13:35:13.374Z",
+  "when": "2026-11-28T21:20:15.708Z",
   "results": [
     {
       "id": "FR1-idle",
@@ -34,14 +34,14 @@
       "name": "Dior Sauvage: name and brand detected",
       "pass": true,
       "skipped": false,
-      "detail": "heading \"Sauvage – Dior\", 103s"
+      "detail": "heading \"Sauvage – Dior\", 26s"
     },
     {
       "id": "FR3-fragrantica",
       "name": "Notes card: Top/Heart/Base from the page and a 1-3 sentence description",
       "pass": true,
       "skipped": false,
-      "detail": "2 sentence(s): \"This perfume starts with a bright, citrusy freshness from the bergamot that quickly turns spicy and sharp due to the heavy pepper notes. As it settles, you get a mix of floral lavender and earthy vetiver before finishing with a long-lasting, sweet, and salty woody scent.\" | tiers: Top=[Calabrian bergamot, Pepper] Heart=[Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi] Base=[Ambroxan, Cedar, Labdanum]"
+      "detail": "2 sentence(s): \"This scent starts with a bright, citrusy zing that quickly turns spicy and fresh due to the peppery notes. As it settles, you get a warm, woody aroma mixed with sweet, resinous undertones that linger on your clothes.\" | tiers: Top=[Calabrian bergamot, Pepper] Heart=[Sichuan Pepper, Lavender, Pink Pepper, Vetiver, Patchouli, Geranium, Elemi] Base=[Ambroxan, Cedar, Labdanum]"
     },
     {
       "id": "FR3-page-notes-first",
@@ -62,14 +62,14 @@
       "name": "Dior Sauvage: name and brand detected",
       "pass": true,
       "skipped": false,
-      "detail": "heading \"Sauvage – Dior\", 64s"
+      "detail": "heading \"Sauvage – Dior\", 19s"
     },
     {
       "id": "FR3-amazon",
       "name": "Notes card: notes (no ingredient names) and a 1-3 sentence description",
       "pass": true,
       "skipped": false,
-      "detail": "2 sentence(s): \"It starts with a sharp, spicy kick from black pepper that quickly mixes with sweet tropical fruit and fresh citrus. As it settles, you get a clean, herbal scent reminiscent of lavender and lemon grass, which then transforms into a long-lasting, warm, and slightly smoky finish.\" | tiers: Top=[bergamot, pineapple, pepper] Heart=[lavender, jasmine, lemon grass] Base=[saffron, patchouli, ambroxan]"
+      "detail": "1 sentence(s): \"It starts with a sharp, spicy kick from black pepper and citrus, quickly blending into a fresh floral heart before settling down into a warm, long-lasting woody scent that feels like a modern cologne.\" | tiers: Top=[bergamot, black pepper, pine] Heart=[lavender, lemon grass, jasmine] Base=[saffron, patchouli, ambroxan]"
     },
     {
       "id": "FR2-amazon-badge",
@@ -83,14 +83,14 @@
       "name": "Chanel Bleu de Chanel: name and brand detected",
       "pass": true,
       "skipped": false,
-      "detail": "heading \"Bleu De Chanel – CHANEL\", 60s"
+      "detail": "heading \"Bleu De Chanel – CHANEL\", 19s"
     },
     {
       "id": "FR3-nykaa",
       "name": "Notes card: notes (no ingredient names) and a 1-3 sentence description",
       "pass": true,
       "skipped": false,
-      "detail": "2 sentence(s): \"This perfume smells like a crisp, salty breeze mixed with fresh pine and citrus. It has a clean, aquatic feel that is light and refreshing.\" | tiers: Top=[citrus, pine] Heart=[lavender, lemon grass] Base=[ocean, woody]"
+      "detail": "2 sentence(s): \"This perfume starts with a bright, zesty citrus burst that feels very fresh and clean. As it settles, you get a soft, woody warmth from sandalwood mixed with a hint of spice.\" | tiers: Top=[citrus, pineapple] Heart=[lavender, lemon grass] Base=[sandalwood, patchouli, amber]"
     },
     {
       "id": "FR2-nykaa-badge",

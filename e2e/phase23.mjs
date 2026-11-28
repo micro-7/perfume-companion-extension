@@ -241,6 +241,28 @@ async function geminiRoute(route) {
   });
 }
 
+// ---------- scripted Groq and OpenRouter (OpenAI-style chat answers) ----------
+const compat = {
+  calls: [], // { provider, key, kind }
+  /** (provider, key, kind) => undefined | { status, headers?, body } to override an answer. */
+  override: () => undefined,
+};
+async function compatRoute(route) {
+  const req = route.request();
+  const provider = req.url().includes('groq.com') ? 'groq' : 'openrouter';
+  const key = (req.headers().authorization ?? '').replace('Bearer ', '');
+  const body = req.postDataJSON?.() ?? {};
+  const prompt = body.messages?.[1]?.content ?? '';
+  const kind = prompt.startsWith('Return {"ok"') ? 'test' : kindOf(prompt, false);
+  compat.calls.push({ provider, key, kind });
+  const over = compat.override(provider, key, kind);
+  if (over) {
+    return route.fulfill({ status: over.status, headers: over.headers, contentType: 'application/json', body: JSON.stringify(over.body ?? {}) });
+  }
+  const text = JSON.stringify(kind === 'test' ? { ok: true } : answer(kind, prompt));
+  return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { content: text } }] }) });
+}
+
 // ---------- browser ----------
 const userDataDir = mkdtempSync(join(tmpdir(), 'pc-e2e23-'));
 mkdirSync(SHOTS, { recursive: true });
@@ -257,6 +279,8 @@ async function launch() {
     ],
   });
   if (!LIVE) await context.route('https://generativelanguage.googleapis.com/**', geminiRoute);
+  await context.route('https://api.groq.com/**', compatRoute);
+  await context.route('https://openrouter.ai/**', compatRoute);
   const sw = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   // The extension seeds its default shop list when it is installed. Let that finish first,
   // so it cannot land in the middle of a test that sets up its own shops.
@@ -714,6 +738,115 @@ try {
     record('CURRENCY-no-baseline', "On a page that shows euros and is not one of your shops: no savings, and the card says the page's price could not be read", rows.every((r) => !r.save) && /couldn.t be read/.test(note), `${rows.filter((r) => r.save).length} rows with savings`);
     await panel.close();
     await page.close();
+  }
+
+  // =====================================================================
+  // Groq (second AI) and OpenRouter (third AI)
+  // =====================================================================
+  if (want('CLOUD') && !LIVE) {
+    const geminiQuota = { status: 429, body: { error: { status: 'RESOURCE_EXHAUSTED', message: 'quota', details: [{ '@type': 'x.RetryInfo', retryDelay: '30s' }] } } };
+
+    // --- options page: order, Remove key, Test button ---
+    await setStorage({ ...baseSettings, groqApiKey: 'groq-key-0000' }, []);
+    const opt = await context.newPage();
+    await opt.goto(`chrome-extension://${extId}/options.html`);
+    const headings = await opt.$$eval('section h2', (n) => n.map((x) => x.textContent.trim()));
+    const at = (word) => headings.findIndex((h) => h.startsWith(word));
+    await opt.setViewportSize({ width: 760, height: 1500 });
+    await opt.screenshot({ path: join(SHOTS, 'cloud-options.png'), fullPage: true });
+    record('CLOUD-options-order', 'The AI sections appear in the order Gemini, Groq, OpenRouter, Ollama', at('Gemini') >= 0 && at('Gemini') < at('Groq') && at('Groq') < at('OpenRouter') && at('OpenRouter') < at('Ollama'), headings.join(' | '));
+
+    const maskShown = await opt.isVisible('#groq-saved');
+    await opt.click('#groq-remove');
+    await opt.waitForFunction(() => !document.querySelector('#groq-entry')?.hidden, null, { timeout: 5000 });
+    const storedAfter = await sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings);
+    await opt.reload();
+    const entryAfterReload = await opt.isVisible('#groq-entry');
+    record('CLOUD-remove-key', 'Remove key deletes the Groq key at once and it stays gone after a reload (the Gemini key is untouched)', maskShown && storedAfter.groqApiKey === '' && storedAfter.geminiApiKey === baseSettings.geminiApiKey && entryAfterReload, `mask shown: ${maskShown}, stored groq key: "${storedAfter.groqApiKey}", gemini key kept: ${storedAfter.geminiApiKey === baseSettings.geminiApiKey}, empty box after reload: ${entryAfterReload}`);
+
+    compat.override = (_p, key) => (key === 'bad-key' ? { status: 401, body: { error: { message: 'Invalid API Key' } } } : key === 'limit-key' ? { status: 429, headers: { 'retry-after': '30' }, body: { error: { message: 'rate limit' } } } : undefined);
+    const testWith = async (section, key) => {
+      await opt.fill(`#${section}-key`, key);
+      await opt.click(`#${section}-test`);
+      await opt.waitForFunction((id) => !/Testing/.test(document.getElementById(id)?.textContent ?? 'Testing'), `${section}-result`, { timeout: 10000 });
+      return opt.textContent(`#${section}-result`);
+    };
+    const good = await testWith('groq', 'good-key');
+    const bad = await testWith('groq', 'bad-key');
+    const limit = await testWith('openrouter', 'limit-key');
+    const goodOr = await testWith('openrouter', 'good-key');
+    record('CLOUD-test-button', 'Test says "works" for a good key, "rejected" for a refused one, and "limit used up" for a rate limit', /Works/.test(good) && /rejected/.test(bad) && /limit/.test(limit) && /Works/.test(goodOr), `good: "${good}" | bad: "${bad}" | limit: "${limit}" | openrouter good: "${goodOr}"`);
+    await opt.close();
+    compat.override = () => undefined;
+
+    // --- nothing set up besides Gemini: Groq and OpenRouter are never called ---
+    await setStorage(baseSettings, SHOPS);
+    compat.calls.length = 0;
+    let page = await openProduct('/dp/B0SAUVAGE?cloud=0');
+    let panel = await clickIcon(page);
+    await waitIdle(panel, 180_000); // the extension spaces out Groq/OpenRouter requests (25 and 18 a minute)
+    record('CLOUD-none', 'With no Groq or OpenRouter key, a normal lookup never contacts them and shows no badge', compat.calls.length === 0 && (await panel.locator('.badge').isHidden()), `calls to Groq/OpenRouter: ${compat.calls.length}`);
+    await panel.close();
+    await page.close();
+
+    // --- Gemini out of quota, Groq set up: Groq answers and the badge says so ---
+    gemini.override = () => geminiQuota;
+    await setStorage({ ...baseSettings, groqApiKey: 'groq-key-0000' }, SHOPS);
+    compat.calls.length = 0;
+    page = await openProduct('/dp/B0SAUVAGE?cloud=1');
+    panel = await clickIcon(page);
+    await waitIdle(panel, 180_000); // the extension spaces out Groq/OpenRouter requests (25 and 18 a minute)
+    const badge1 = await panel.locator('.badge').textContent();
+    const notesText = await panel.locator('.notes-card').innerText();
+    const groqKinds = [...new Set(compat.calls.filter((c) => c.provider === 'groq').map((c) => c.kind))];
+    record('CLOUD-groq', 'Gemini out of quota with a Groq key: Groq answers (detection, notes) and the badge says "Using Groq"', (await panel.locator('.badge').isVisible()) && badge1 === 'Using Groq' && /Sauvage/.test(notesText) && groqKinds.includes('detect') && groqKinds.includes('notes'), `badge "${badge1}", Groq answered: ${groqKinds.join(', ')}`);
+    await panel.screenshot({ path: join(SHOTS, 'cloud-groq.png'), fullPage: true });
+    await panel.close();
+    await page.close();
+
+    // --- Gemini and Groq out of quota: OpenRouter answers ---
+    compat.override = (provider) => (provider === 'groq' ? { status: 429, headers: { 'retry-after': '30' }, body: { error: { message: 'rate limit' } } } : undefined);
+    await setStorage({ ...baseSettings, groqApiKey: 'groq-key-0000', openrouterApiKey: 'or-key-0000' }, SHOPS);
+    compat.calls.length = 0;
+    page = await openProduct('/dp/B0SAUVAGE?cloud=2');
+    panel = await clickIcon(page);
+    await waitIdle(panel, 180_000); // the extension spaces out Groq/OpenRouter requests (25 and 18 a minute)
+    const badge2 = await panel.locator('.badge').textContent();
+    const orKinds = [...new Set(compat.calls.filter((c) => c.provider === 'openrouter').map((c) => c.kind))];
+    record('CLOUD-openrouter', 'Gemini and Groq out of quota: OpenRouter answers and the badge says "Using OpenRouter"', badge2 === 'Using OpenRouter' && orKinds.includes('notes'), `badge "${badge2}", OpenRouter answered: ${orKinds.join(', ')}`);
+    await panel.close();
+    await page.close();
+
+    // --- Groq key refused: skipped, OpenRouter answers, warning shown ---
+    compat.override = (provider) => (provider === 'groq' ? { status: 401, body: { error: { message: 'Invalid API Key' } } } : undefined);
+    await setStorage({ ...baseSettings, groqApiKey: 'bad-key', openrouterApiKey: 'or-key-0000' }, SHOPS);
+    compat.calls.length = 0;
+    page = await openProduct('/dp/B0SAUVAGE?cloud=3');
+    panel = await clickIcon(page);
+    await waitIdle(panel, 180_000); // the extension spaces out Groq/OpenRouter requests (25 and 18 a minute)
+    const warnText = (await panel.locator('.key-warning').isVisible()) ? await panel.locator('.key-warning').innerText() : '';
+    const badge3 = await panel.locator('.badge').textContent();
+    const lines = warnText.split('\n').filter(Boolean);
+    record('CLOUD-key-warning', 'A refused Groq key does not stop the lookup: OpenRouter answers and the panel says Groq rejected its key (once)', badge3 === 'Using OpenRouter' && lines.length === 1 && /Groq rejected its key/.test(warnText), `badge "${badge3}", warning: "${warnText}"`);
+    await panel.screenshot({ path: join(SHOTS, 'cloud-key-warning.png'), fullPage: true });
+    await panel.close();
+    await page.close();
+
+    // --- a refused Gemini key is still shown as an error, and nothing goes to Groq ---
+    gemini.override = () => ({ status: 403, body: { error: { status: 'PERMISSION_DENIED', message: 'API key not valid' } } });
+    compat.override = () => undefined;
+    await setStorage({ ...baseSettings, groqApiKey: 'groq-key-0000' }, SHOPS);
+    compat.calls.length = 0;
+    page = await openProduct('/dp/B0SAUVAGE?cloud=4');
+    panel = await clickIcon(page);
+    await panel.waitForSelector('.error', { timeout: 30_000 }).catch(() => undefined);
+    const errText = await panel.evaluate(() => document.body.innerText).catch(() => '');
+    record('CLOUD-gemini-key-error', 'A refused Gemini key is still shown as an error and Groq is not used', /Gemini rejected the API key/.test(errText) && compat.calls.length === 0, `calls to Groq/OpenRouter: ${compat.calls.length}`);
+    await panel.close();
+    await page.close();
+
+    gemini.override = () => undefined;
+    compat.override = () => undefined;
   }
 
   // =====================================================================

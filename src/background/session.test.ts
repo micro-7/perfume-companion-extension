@@ -54,7 +54,7 @@ type Handler = (
   kind: string,
   req: { prompt: string },
   signal?: AbortSignal,
-) => Promise<{ raw?: unknown; provider?: 'gemini' | 'ollama' } | undefined>;
+) => Promise<{ raw?: unknown; provider?: 'gemini' | 'groq' | 'openrouter' | 'ollama'; rejectedKeys?: Array<'groq' | 'openrouter'> } | undefined>;
 
 function makeSession(handler?: Handler, shops: Shop[] = [shop('Alpha', 'alpha.in')], hasAccess = false) {
   const sent: ServerMessage[] = [];
@@ -63,7 +63,7 @@ function makeSession(handler?: Handler, shops: Shop[] = [shop('Alpha', 'alpha.in
     const k = kind(req.prompt);
     calls.push(k);
     const r = (await handler?.(k, req, signal)) ?? {};
-    return { data: req.parse(r.raw ?? answers[k]), provider: r.provider ?? 'gemini' };
+    return { data: req.parse(r.raw ?? answers[k]), provider: r.provider ?? 'gemini', rejectedKeys: r.rejectedKeys };
   }) as unknown as Generate;
   const session = new LookupSession({
     generate,
@@ -323,6 +323,33 @@ describe('LookupSession: retry, fallback and cancel', () => {
     const t = makeSession(async () => ({ provider: 'ollama' }));
     await t.session.start(Promise.resolve(ok));
     expect(t.types().filter((x) => x === 'provider:fallback')).toHaveLength(1);
+  });
+
+  it('announces Groq and OpenRouter once each, with the provider named', async () => {
+    const t = makeSession(async (k) => ({ provider: k === 'notes' ? 'groq' : k === 'dupes' ? 'openrouter' : 'gemini' }));
+    await t.session.start(Promise.resolve(ok));
+    const fallbacks = t.sent.filter((m) => m.type === 'provider:fallback');
+    expect(fallbacks).toEqual(expect.arrayContaining([{ type: 'provider:fallback', provider: 'groq' }, { type: 'provider:fallback', provider: 'openrouter' }]));
+    expect(fallbacks).toHaveLength(2);
+  });
+
+  it('sends nothing about other AIs when Gemini answers everything', async () => {
+    const t = makeSession();
+    await t.session.start(Promise.resolve(ok));
+    expect(t.types().filter((x) => x === 'provider:fallback' || x === 'provider:keyRejected')).toEqual([]);
+  });
+
+  it('reports a refused Groq key once per lookup, however many requests see it', async () => {
+    const t = makeSession(async () => ({ provider: 'ollama', rejectedKeys: ['groq'] }));
+    await t.session.start(Promise.resolve(ok));
+    expect(t.sent.filter((m) => m.type === 'provider:keyRejected')).toEqual([{ type: 'provider:keyRejected', provider: 'groq' }]);
+  });
+
+  it('reports the refused key again in the next lookup', async () => {
+    const t = makeSession(async () => ({ provider: 'ollama', rejectedKeys: ['openrouter'] }));
+    await t.session.start(Promise.resolve(ok));
+    await t.session.retry();
+    expect(t.sent.filter((m) => m.type === 'provider:keyRejected')).toHaveLength(2);
   });
 
   it('aborts pending work and sends nothing more once cancelled (the panel closed)', async () => {

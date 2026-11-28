@@ -22,7 +22,10 @@ export type ServerMessage =
   | { type: 'dupes:list'; result: DupesResult }
   | { type: 'dupes:price'; key: string; best: PriceRow | null }
   | { type: 'dupes:error'; message: string }
-  | { type: 'provider:fallback' };
+  /** An AI other than Gemini answered a request. `provider` is missing in old messages and means the local model. */
+  | { type: 'provider:fallback'; provider?: 'groq' | 'openrouter' | 'ollama' }
+  /** Groq or OpenRouter refused its API key, so it was skipped. */
+  | { type: 'provider:keyRejected'; provider: 'groq' | 'openrouter' };
 
 /** Side panel -> worker. */
 export type ClientMessage =
