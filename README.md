@@ -74,21 +74,9 @@ Prices are compared across **your** shop list, nowhere else. It starts with 12 I
 
 All prices are in rupees (₹).
 
-### Which shops can be price-checked
+### Some shops may not open
 
-To find a price, the extension opens the shop's search page in the background and reads it. What we saw in real tests (November 2026):
-
-- **Prices found:** Belvish, Perfume Palace, Perfume Network, Perfume Addiction, AAR Fragrances, Friday Charm, Fragstalk, MOM Perfumes, Splash Fragrance.
-- **Scentira:** the page can be read, but the perfume was often not listed ("the perfume is not on the shop page").
-- **Amazon.in:** when you are on an Amazon page, its own price is used ("You are here"). Looking Amazon up in the background was unreliable: in one test it showed "the shop page was blocked or empty".
-- **Nykaa:** blocks the background lookup, so its row shows "Not found (search unavailable)".
-- **Not in the built-in list, checked once from a PC (not inside the extension):** Flipkart's search page had products and prices in it. Sephora India refused the request. Myntra, Ajio and Tata CLiQ Luxury sent pages without products (they are built by JavaScript).
-
-The only way round a blocked shop is Gemini's Google Search tool, which free keys usually cannot use.
-
-This is only about the **Prices** card. Opening a perfume page on any of these sites yourself and clicking the icon works for notes and dupes (tested on Sephora India), as long as the site opens in your browser.
-
-To try a new shop, add it in Options and do one lookup.
+Some shop sites refuse access ("Access Denied"). In our tests nykaa.com did this, even in a normal browser window, so the extension can't read its prices either and its row shows "Not found (search unavailable)". Other shops you add may do the same.
 
 ## Using it
 
@@ -107,7 +95,7 @@ On a Fragrantica page the extension may scroll the page down for a moment to loa
 - **Old results showing?** Dupe lists and prices are saved under a version, so a new build never reuses what an older build saved. Notes and dupe lists written by the local Ollama model are never saved.
 - **"Connection lost"?** Chrome stops the extension's background worker when it is idle. The extension keeps it awake during a lookup and reconnects by itself if it is stopped; after 3 failed tries it shows a **Try again** button.
 - **A shop shows no price?** The reason is written under it (blocked page, perfume not listed, price not written in rupees, web search unavailable). If nearly every shop shows no price, check the perfume name at the top of the Notes card: a wrong name means every shop was searched for the wrong thing.
-- **A site says "Access Denied" (for example nykaa.com)?** That page comes from the site's own security system (Nykaa's says `errors.edgesuite.net`), not from this extension, which does nothing until you click its icon. The site has decided your connection looks suspicious. Try, in this order: an **Incognito window** (extensions are off there; if the site opens, another extension of yours is the cause), turning off any **VPN or proxy**, and your **phone's hotspot** (if it opens there, your network's address is blocked for now; that usually clears by itself). Once the site opens, clicking the icon on its perfume pages works as usual; its price row may still say "Not found", see [Which shops can be price-checked](#which-shops-can-be-price-checked).
+- **A site says "Access Denied" (for example nykaa.com)?** That page comes from the site itself, not from this extension.
 - **"Using local model" although a key is set?** Gemini's free daily limit for that model is probably used up (or Gemini is overloaded). `node e2e/gemini-models.mjs` shows each model's state; a 429 "RESOURCE_EXHAUSTED" answer means wait for the daily reset.
 
 ## Tests
