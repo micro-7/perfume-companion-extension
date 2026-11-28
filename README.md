@@ -66,13 +66,24 @@ A local model is slower and less exact than Gemini. The extension checks its ans
 
 ## Set up your shops
 
-Prices are compared across **your** shop list (about 10 shops), nowhere else.
+Prices are compared across **your** shop list, nowhere else. It starts with 12 Indian shops, and you can add or remove any shop yourself.
 
-- **In the browser:** open **Options > Shops**. For each shop give a name and the address of its search page, with `{query}` where the search words go, for example `https://www.nykaa.com/search/result/?q={query}`. To find it, search for anything on the shop and copy the address, then replace your search words with `{query}`. Chrome asks to allow access to that shop's site. If you say no, the shop is kept with a "Search only" label and its prices come from Gemini's web search instead (use **Grant access** later to change your mind).
+- **In the browser:** open **Options > Shops**. For each shop give a name and the address of its search page, with `{query}` where the search words go, for example `https://www.flipkart.com/search?q={query}`. To find it, search for anything on the shop and copy the address, then replace your search words with `{query}`. Chrome asks to allow access to that shop's site. If you say no, the shop is kept with a "Search only" label and its prices come from Gemini's web search instead (use **Grant access** later to change your mind).
 - **Bundled list:** `src/config/shops.default.json` already holds 12 shops (Perfume Palace, Friday Charm, Perfume Addiction, Perfume Network, AAR Fragrances, Scentira, Splash Fragrance, Belvish, Fragstalk, MOM Perfumes, Amazon.in, Nykaa), with search addresses checked against the live sites. They are loaded the first time the extension runs, never over edits you made later. Seeded shops start as "Search only"; press **Grant access** in Options for each one to let the extension read the shop's pages directly (without it, only web search can price that shop, and web search needs a Gemini key with that feature enabled).
 - **Already installed?** The list is only loaded once. To load it into an existing install without losing your key: open `chrome://extensions`, click **Inspect views: service worker** on the extension, and run `chrome.storage.local.remove('seeded')` in its console; then reload the extension. Shops you already have are kept, and new ones are added.
 
 All prices are in rupees (₹).
+
+### Which shops can be price-checked
+
+To find a price, the extension opens the shop's search page in the background and reads it. That only works on sites that send the products and prices in the page itself:
+
+- **Work well:** small shop websites (most of the built-in shops, many of them built on Shopify), Amazon.in, and Flipkart. Flipkart has many look-alike perfumes; the extension skips listings from a different brand, but check the seller.
+- **Don't work for prices:** **Nykaa** blocks these background requests, and **Sephora India** refused them in a test. **Myntra**, **Ajio** and **Tata CLiQ Luxury** build their pages with JavaScript, so the page the extension reads has no products. Their rows show "Not found (search unavailable)". The only way round it is Gemini's Google Search tool, which free keys usually cannot use.
+
+This is only about the **Prices** card. Opening a perfume page on any of these sites yourself and clicking the icon still works for notes and dupes (tested on Sephora India), as long as the site opens in your browser.
+
+A quick way to judge a new shop: search for a perfume on it. If the results appear straight away with prices, the extension can probably read them; if you see a loading spinner first, it probably can't. Add it and try one lookup to be sure.
 
 ## Using it
 
@@ -91,6 +102,7 @@ On a Fragrantica page the extension may scroll the page down for a moment to loa
 - **Old results showing?** Dupe lists and prices are saved under a version, so a new build never reuses what an older build saved. Notes and dupe lists written by the local Ollama model are never saved.
 - **"Connection lost"?** Chrome stops the extension's background worker when it is idle. The extension keeps it awake during a lookup and reconnects by itself if it is stopped; after 3 failed tries it shows a **Try again** button.
 - **A shop shows no price?** The reason is written under it (blocked page, perfume not listed, price not written in rupees, web search unavailable). If nearly every shop shows no price, check the perfume name at the top of the Notes card: a wrong name means every shop was searched for the wrong thing.
+- **A site says "Access Denied" (for example nykaa.com)?** That page comes from the site's own security system (Nykaa's says `errors.edgesuite.net`), not from this extension, which does nothing until you click its icon. The site has decided your connection looks suspicious. Try, in this order: an **Incognito window** (extensions are off there; if the site opens, another extension of yours is the cause), turning off any **VPN or proxy**, and your **phone's hotspot** (if it opens there, your network's address is blocked for now; that usually clears by itself). Once the site opens, clicking the icon on its perfume pages works as usual; its price row may still say "Not found", see [Which shops can be price-checked](#which-shops-can-be-price-checked).
 - **"Using local model" although a key is set?** Gemini's free daily limit for that model is probably used up (or Gemini is overloaded). `node e2e/gemini-models.mjs` shows each model's state; a 429 "RESOURCE_EXHAUSTED" answer means wait for the daily reset.
 
 ## Tests
