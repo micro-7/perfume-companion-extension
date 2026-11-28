@@ -49,7 +49,7 @@
 - [x] 9.2 Update `Perfume Companion – Chrome Extension Spec.md` (Technical Notes and Decisions) with the fallback chain and the privacy note; verify it matches the specs of this change
 - [x] 9.3 Bump the version to 1.1.0 in `public/manifest.json`, `package.json` and the lockfile; verify the Options footer shows "Version 1.1.0"
 - [x] 9.4 Build, zip the contents of `dist/` with `manifest.json` at the root as `perfume-companion-v1.1.0.zip`, and verify the zip matches `dist/` file for file and contains no key (Gemini, Groq or OpenRouter patterns, or the user's own key)
-- [ ] 9.5 Update the zip name in the README install steps, commit (author micro-7 only, no co-author line) and push; create GitHub release v1.1.0 with the zip and notes (new optional AIs, new site permissions applied on reload); verify the release is marked latest and the downloaded zip matches the built one
+- [x] 9.5 Update the zip name in the README install steps, commit (author micro-7 only, no co-author line) and push; create GitHub release v1.1.0 with the zip and notes (new optional AIs, new site permissions applied on reload); verify the release is marked latest and the downloaded zip matches the built one
 
 ## Workflow follow-up
 
