@@ -110,7 +110,7 @@ On a Fragrantica page the extension may scroll the page down for a moment to loa
 - **"Connection lost"?** Chrome stops the extension's background worker when it is idle. The extension keeps it awake during a lookup and reconnects by itself if it is stopped; after 3 failed tries it shows a **Try again** button.
 - **A shop shows no price?** The reason is written under it (blocked page, perfume not listed, price not written in rupees, web search unavailable). If nearly every shop shows no price, check the perfume name at the top of the Notes card: a wrong name means every shop was searched for the wrong thing.
 - **A site says "Access Denied" (for example nykaa.com)?** That page comes from the site itself, not from this extension.
-- **"Using local model" although a key is set?** Gemini's free daily limit for that model is probably used up (or Gemini is overloaded). `node e2e/gemini-models.mjs` shows each model's state; a 429 "RESOURCE_EXHAUSTED" answer means wait for the daily reset.
+- **"Using Groq", "Using OpenRouter" or "Using local model" although a Gemini key is set?** Gemini's free daily limit for that model is probably used up (or Gemini is overloaded), so a backup answered. `node e2e/gemini-models.mjs` shows each model's state; a 429 "RESOURCE_EXHAUSTED" answer means wait for the daily reset.
 
 ## Tests
 
